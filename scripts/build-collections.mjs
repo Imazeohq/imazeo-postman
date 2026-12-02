@@ -1,0 +1,495 @@
+import assert from "node:assert/strict";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { operations, requestBodies } from "./operations.mjs";
+
+const root = fileURLToPath(new URL("../", import.meta.url));
+const apiOrigin = "https://api.imazeo.com";
+const docsOrigin = "https://imazeo.com";
+const schemaUrl =
+  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json";
+const specPath = "openapi/imazeo-developer.json";
+const methods = new Set(["get", "post", "patch", "delete"]);
+
+const groups = {
+  "api-keys": ["Connection and project keys", "authentication", "apiKeyId"],
+  projects: ["Projects", "projects", "projectId"],
+  images: ["Original images", "images", "imageId"],
+  transforms: ["Image transformations", "transforms", "transformId"],
+  processing: ["Credit quotes and operation recovery", "limits", "operationId"],
+  conversions: [
+    "Document conversion and website capture",
+    "conversions",
+    "conversionId",
+  ],
+  "dynamic-codes": [
+    "Dynamic QR links and analytics",
+    "dynamic-qr",
+    "dynamicCodeId",
+  ],
+  codes: ["Static QR codes and barcodes", "codes"],
+  pdf: ["PDF tools", "pdf"],
+  "tool-artifacts": ["Saved tool outputs", "outputs", "artifactId"],
+  outputs: ["Combined project outputs", "outputs"],
+  usage: ["Project usage", "account"],
+};
+
+const variableDescriptions = {
+  imazeoApiKey:
+    "Your Imazeo project API key. Set a local value or reference a Postman Local Vault secret.",
+  customerAccessToken:
+    "A customer bearer access token for the documented customer-only requests. Keep this value local.",
+  projectId:
+    "The project ID returned by Verify project API key or List projects.",
+  apiKeyId: "The ID of the existing project API key to revoke.",
+  imageId: "The ID of an original image in the selected project.",
+  transformId: "The ID of a retained image transformation.",
+  operationId:
+    "The processing operation ID from X-Operation-ID or the lookup response.",
+  conversionId: "The conversion job ID returned when the job is accepted.",
+  artifactId: "The saved artifact ID returned by the API.",
+  dynamicCodeId: "The owned dynamic link ID.",
+  dynamicCodeRevision:
+    "The current integer revision returned by Get a dynamic link.",
+  projectName: "The project name to create or update.",
+  projectSlug: "The unique slug for the new project.",
+  apiKeyName: "An identifying name for the new project key.",
+  dynamicCodeName: "An identifying name for the dynamic link.",
+  destinationUrl:
+    "The full public HTTP or HTTPS destination URL for the dynamic link.",
+  sourceFileBytes:
+    "The byte size of the original image file, excluding the multipart envelope.",
+  quoteId:
+    "The unexpired data.id returned by Quote processing credits for the matching operation.",
+  idempotencyKey:
+    "A new UUIDv4 for each intended operation. Reuse it only with the identical request when recovering an uncertain result.",
+  transformEtag: "An optional ETag from a prior image transformation download.",
+  artifactKind: "The supported kind of saved tool output.",
+  artifactName: "The display name for the saved output.",
+  artifactContentType: "The MIME type of the output file selected for upload.",
+  artifactRequestSnapshot:
+    "Optional JSON describing the generation options. Keep credentials and storage details out of this value.",
+};
+
+const headerVariables = {
+  "x-upload-length": "sourceFileBytes",
+  "x-quote-id": "quoteId",
+  "idempotency-key": "idempotencyKey",
+  "if-none-match": "transformEtag",
+};
+
+const formVariables = {
+  kind: "artifactKind",
+  displayName: "artifactName",
+  contentType: "artifactContentType",
+  requestSnapshot: "artifactRequestSnapshot",
+  sourceImageId: "imageId",
+};
+
+const token = (name) => `{{${name}}}`;
+const jsonText = (value) => `${JSON.stringify(value, null, 2)}\n`;
+const link = (label, slug) => `[${label}](${docsOrigin}/docs/${slug}/)`;
+const keyAuth = {
+  type: "apikey",
+  apikey: [
+    { key: "key", value: "X-API-Key", type: "string" },
+    { key: "value", value: token("imazeoApiKey"), type: "string" },
+    { key: "in", value: "header", type: "string" },
+  ],
+};
+const tokenAuth = {
+  type: "bearer",
+  bearer: [
+    { key: "token", value: token("customerAccessToken"), type: "string" },
+  ],
+};
+
+function publicSpec(spec) {
+  assert.match(spec.openapi, /^3\.0\.\d+$/);
+  assert.deepEqual(
+    spec.servers?.map(({ url }) => url),
+    [apiOrigin],
+  );
+  assert.equal(
+    spec.components?.securitySchemes?.["api-key"]?.name,
+    "X-API-Key",
+  );
+  assert.equal(spec.components?.securitySchemes?.customer?.scheme, "bearer");
+
+  // Keep the published contract and refine prose for standalone distribution.
+  spec.info.description =
+    "Project-scoped APIs for image processing, PDF tools, document previews, website capture, QR codes and barcodes, dynamic QR links, private outputs, and usage.";
+  spec.info.contact = { name: "Imazeo", url: `${docsOrigin}/contact/` };
+  spec.externalDocs = {
+    description: "Imazeo API reference",
+    url: `${docsOrigin}/docs/api-reference/`,
+  };
+  const schemas = spec.components.schemas;
+  delete schemas.MessageDto?.properties?.message?.example;
+  delete schemas.UsageActivityDayDto?.properties?.date?.example;
+  schemas.QrGenerateDto.properties.content.example = `${docsOrigin}/`;
+  schemas.BarcodeGenerateDto.properties.content.example = "IMAZEO";
+  schemas.CreditQuoteDto.properties.replayEnabled.description =
+    "Indicates whether the quoted operation supports idempotent result replay. Check operation status before retrying an uncertain request when replay is unavailable.";
+  for (const shape of [
+    schemas.TransformationResponseDto.properties.spec,
+    schemas.TransformRequestDto.properties.transform,
+  ]) {
+    shape.properties.background.description =
+      "Background color for contain padding, extend padding, and JPEG transparency flattening. The default is #ffffff.";
+    shape.properties.position.description =
+      "Resize focal position, primarily for cover crops. The default is center.";
+  }
+  const dynamicLinks = "/v1/projects/{projectId}/dynamic-codes";
+  for (const operation of [
+    spec.paths[dynamicLinks].post,
+    spec.paths[`${dynamicLinks}/{id}`].patch,
+  ]) {
+    // HTTP header names are case-insensitive. Keep the canonical spelling.
+    if (
+      operation.parameters.some(
+        ({ in: location, name }) =>
+          location === "header" && name === "Idempotency-Key",
+      )
+    ) {
+      operation.parameters = operation.parameters.filter(
+        ({ in: location, name }) =>
+          location !== "header" || name !== "idempotency-key",
+      );
+    }
+  }
+  return spec;
+}
+
+function parameterDescription(parameter) {
+  return (
+    [
+      parameter.description,
+      parameter.schema?.enum &&
+        `Allowed values: ${parameter.schema.enum.join(", ")}.`,
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined
+  );
+}
+
+function bodyFor(operation, spec) {
+  if (!operation.requestBody) return undefined;
+  const content = operation.requestBody.content;
+  if (content["application/json"]) {
+    const template = requestBodies[operation.operationId];
+    assert.ok(template, `Missing JSON body for ${operation.operationId}`);
+    const bodySchema = content["application/json"].schema;
+    const target = bodySchema.$ref
+      ? spec.components.schemas[bodySchema.$ref.split("/").at(-1)]
+      : bodySchema;
+    assert.ok(Object.keys(template).every((key) => key in target.properties));
+    assert.ok((target.required ?? []).every((key) => key in template));
+    const raw = JSON.stringify(template, null, 2).replace(
+      '"{{dynamicCodeRevision}}"',
+      "{{dynamicCodeRevision}}",
+    );
+    return { mode: "raw", raw, options: { raw: { language: "json" } } };
+  }
+  const form = content["multipart/form-data"]?.schema;
+  assert.ok(form?.properties, `Unsupported body for ${operation.operationId}`);
+  return {
+    mode: "formdata",
+    formdata: Object.entries(form.properties).flatMap(([key, field]) => {
+      if (field.format === "binary" || field.items?.format === "binary") {
+        const file = {
+          key,
+          type: "file",
+          src: null,
+          description: field.description ?? "Select a local source file.",
+        };
+        return operation.operationId === "PdfController_pdfMerge"
+          ? [file, { ...file }]
+          : [file];
+      }
+      assert.ok(formVariables[key], `Unknown multipart field ${key}`);
+      return [
+        {
+          key,
+          type: "text",
+          value: token(formVariables[key]),
+          disabled: !(form.required ?? []).includes(key),
+          description: parameterDescription({
+            schema: field,
+            description: field.description,
+          }),
+        },
+      ];
+    }),
+  };
+}
+
+function requestFor(spec, path, method, operation) {
+  const [name, note] = operations[operation.operationId];
+  const [, topic, resourceId] = groups[operation.tags[0]];
+  const authSchemes = operation.security.map((option) =>
+    Object.keys(option).join("+"),
+  );
+  assert.ok(
+    authSchemes.every((name) => ["api-key", "customer"].includes(name)),
+  );
+  const projectKey = authSchemes.includes("api-key");
+  const pathSegments = path
+    .slice(1)
+    .split("/")
+    .map((segment) => {
+      if (segment === "{id}") {
+        assert.ok(resourceId, `Resource ID missing for ${path}`);
+        return token(resourceId);
+      }
+      return segment.replace(/^\{(\w+)\}$/, (_, name) => token(name));
+    });
+  const query = [];
+  const header = [];
+  const seenHeaders = new Set();
+  for (const parameter of [
+    ...(spec.paths[path].parameters ?? []),
+    ...(operation.parameters ?? []),
+  ]) {
+    const { name, schema, required } = parameter;
+    if (parameter.in === "query") {
+      const firstPage =
+        name === "pages" &&
+        ["PdfController_pdfRender", "PdfController_pdfExtract"].includes(
+          operation.operationId,
+        );
+      query.push({
+        key: name,
+        value: firstPage
+          ? "1"
+          : name === "key" && required
+            ? token("idempotencyKey")
+            : String(schema?.default ?? ""),
+        disabled: !required && !firstPage,
+        description: parameterDescription(parameter),
+      });
+    } else if (parameter.in === "header") {
+      const normalized = name.toLowerCase();
+      if (seenHeaders.has(normalized)) continue;
+      seenHeaders.add(normalized);
+      assert.ok(headerVariables[normalized], `Unknown header ${name}`);
+      const canonicalName =
+        normalized === "idempotency-key" ? "Idempotency-Key" : name;
+      header.push({
+        key: canonicalName,
+        value: token(headerVariables[normalized]),
+        disabled: normalized === "if-none-match",
+        description: parameterDescription(parameter),
+      });
+    }
+  }
+  const body = bodyFor(operation, spec);
+  if (body?.mode === "raw")
+    header.push({ key: "Content-Type", value: "application/json" });
+  const successful = Object.entries(operation.responses).filter(([status]) =>
+    /^2\d\d$/.test(status),
+  );
+  const formats = [
+    ...new Set(
+      successful.flatMap(([, response]) => Object.keys(response.content ?? {})),
+    ),
+  ];
+  const selectedFormat = [
+    "CodesController_qr",
+    "CodesController_barcode",
+  ].includes(operation.operationId)
+    ? "image/svg+xml"
+    : null;
+  header.push({
+    key: "Accept",
+    value: [
+      ...new Set([
+        ...(selectedFormat ? [selectedFormat] : formats),
+        "application/json",
+      ]),
+    ].join(", "),
+  });
+  const active = query.filter(({ disabled }) => !disabled);
+  const queryString = active
+    .map(({ key, value }) => `${key}=${value}`)
+    .join("&");
+  const raw = `${apiOrigin}/${pathSegments.join("/")}${queryString ? `?${queryString}` : ""}`;
+  const credential = projectKey
+    ? "Authentication: project API key."
+    : "Authentication: customer bearer access token.";
+  const success = `Success: ${successful.map(([code]) => `HTTP ${code}`).join(" or ")}${formats.length ? ` (${formats.map((format) => `\`${format}\``).join(", ")})` : ""}.`;
+  const request = {
+    method: method.toUpperCase(),
+    ...(!projectKey && { auth: tokenAuth }),
+    header,
+    url: {
+      raw,
+      protocol: "https",
+      host: ["api", "imazeo", "com"],
+      path: pathSegments,
+      ...(query.length && { query }),
+    },
+    ...(body && { body }),
+    description: [
+      note,
+      credential,
+      success,
+      link("Read the Imazeo guide", topic),
+    ].join("\n\n"),
+  };
+  return { name, request };
+}
+
+function responseTest(label, lines) {
+  return [
+    {
+      listen: "test",
+      script: {
+        type: "text/javascript",
+        exec: [
+          `pm.test(${JSON.stringify(label)}, function () {`,
+          ...lines.map((line) => `  ${line}`),
+          "});",
+        ],
+      },
+    },
+  ];
+}
+
+function collection(name, description, item) {
+  const keys = new Set(
+    [
+      ...JSON.stringify({ item, keyAuth }).matchAll(/\{\{([A-Za-z]\w*)\}\}/g),
+    ].map((match) => match[1]),
+  );
+  return {
+    info: { name, description, schema: schemaUrl },
+    auth: keyAuth,
+    protocolProfileBehavior: { followRedirects: false, disableCookies: true },
+    variable: [...keys].map((key) => {
+      assert.ok(
+        variableDescriptions[key],
+        `Missing variable description for ${key}`,
+      );
+      return {
+        key,
+        value: "",
+        type: "string",
+        description: variableDescriptions[key],
+      };
+    }),
+    item,
+  };
+}
+
+function build(spec) {
+  const folders = new Map();
+  const requests = new Map();
+  for (const [path, methodsAtPath] of Object.entries(spec.paths)) {
+    assert.match(path, /^\/v1\/(?:api-key\/context$|projects(?:\/|$))/);
+    for (const [method, operation] of Object.entries(methodsAtPath)) {
+      if (!methods.has(method)) continue;
+      assert.ok(
+        operations[operation.operationId] &&
+          !requests.has(operation.operationId),
+        `Review operation ${method} ${path}`,
+      );
+      const [folder] = groups[operation.tags[0]];
+      const item = requestFor(spec, path, method, operation);
+      requests.set(operation.operationId, item);
+      if (!folders.has(folder)) folders.set(folder, { name: folder, item: [] });
+      folders.get(folder).item.push(item);
+    }
+  }
+  assert.equal(
+    requests.size,
+    Object.keys(operations).length,
+    "Operation notes do not match the public contract",
+  );
+
+  const quickstart = [
+    {
+      ...requests.get("ApiKeyContextController_context"),
+      event: responseTest("The key resolves to an Imazeo project", [
+        "pm.response.to.have.status(200);",
+        "const result = pm.response.json();",
+        "pm.expect(result.success).to.equal(true);",
+        "pm.expect(result.data.projectId).to.be.a('string').and.not.be.empty;",
+      ]),
+    },
+    {
+      ...requests.get("ProcessingController_quote"),
+      event: responseTest("The QR quote has an ID, credit ceiling and expiry", [
+        "pm.response.to.have.status(200);",
+        "const result = pm.response.json();",
+        "pm.expect(result.success).to.equal(true);",
+        "pm.expect(result.data.kind).to.equal('code.qr');",
+        "pm.expect(result.data.id).to.be.a('string').and.not.be.empty;",
+        "pm.expect(result.data.credits).to.be.a('number').and.be.at.least(0);",
+        "pm.expect(Number.isFinite(Date.parse(result.data.expiresAt))).to.equal(true);",
+      ]),
+    },
+    {
+      ...requests.get("CodesController_qr"),
+      event: responseTest("Imazeo returned an SVG QR code", [
+        "pm.response.to.have.status(200);",
+        "pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\\/svg\\+xml(?:;|$)/i);",
+      ]),
+    },
+  ];
+  return {
+    "collections/imazeo-quickstart.postman_collection.json": collection(
+      "Imazeo Quickstart",
+      [
+        "Verify an Imazeo project key, review a processing quote, and generate an SVG QR code for imazeo.com.",
+        `1. Create a project and issue an API key in the [Imazeo workspace](https://app.imazeo.com/api-keys/). Set \`imazeoApiKey\` in your local Postman variables.`,
+        "2. Send **Verify project API key** and set `projectId` to `data.projectId`. This step uses no processing credits.",
+        "3. Send **Quote processing credits**. Review `data.credits` and `data.expiresAt`, then set `quoteId` to `data.id` and `idempotencyKey` to a new UUIDv4.",
+        "4. Send **Generate an SVG QR code** before the quote expires. Generating a QR code uses project credits. Save the response as an SVG file.",
+        link("Imazeo API documentation", "getting-started"),
+      ].join("\n\n"),
+      quickstart,
+    ),
+    "collections/imazeo-api-reference.postman_collection.json": collection(
+      "Imazeo API Reference",
+      [
+        "Explore the public Imazeo developer API for image transformations, PDFs, Office documents, website capture, QR codes, barcodes, and project outputs.",
+        "Set `imazeoApiKey` and `projectId` as local variables. Each operation documents its credential. Customer-only operations use `customerAccessToken`. Use a credential authorized for the project.",
+        "Send requests individually. Review credit quotes before processing, select your local file for multipart requests, and check the target ID before deleting or revoking a resource.",
+        link("Imazeo API reference and schemas", "api-reference"),
+      ].join("\n\n"),
+      [...folders.values()],
+    ),
+  };
+}
+
+const args = process.argv.slice(2);
+const check = args.length === 1 && args[0] === "--check";
+const source =
+  args.length === 2 && args[0] === "--from" ? resolve(args[1]) : null;
+assert.ok(
+  !args.length || check || source,
+  "Usage: node scripts/build-collections.mjs [--check | --from <public-openapi.json>]",
+);
+const spec = publicSpec(
+  JSON.parse(await readFile(source ?? resolve(root, specPath), "utf8")),
+);
+const files = { [specPath]: spec, ...build(spec) };
+for (const [name, value] of Object.entries(files)) {
+  const path = resolve(root, name);
+  const next = jsonText(value);
+  if (check) {
+    assert.equal(
+      await readFile(path, "utf8"),
+      next,
+      `${name} differs from its generated version`,
+    );
+  } else {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, next);
+  }
+}
+console.log(
+  `${check ? "Verified" : "Generated"} ${Object.keys(spec.paths).length} public API paths, ${Object.keys(operations).length} reference requests, and 3 Quickstart requests.`,
+);

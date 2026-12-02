@@ -1,0 +1,231 @@
+{
+  "info": {
+    "name": "Imazeo Quickstart",
+    "description": "Verify an Imazeo project key, review a processing quote, and generate an SVG QR code for imazeo.com.\n\n1. Create a project and issue an API key in the [Imazeo workspace](https://app.imazeo.com/api-keys/). Set `imazeoApiKey` in your local Postman variables.\n\n2. Send **Verify project API key** and set `projectId` to `data.projectId`. This step uses no processing credits.\n\n3. Send **Quote processing credits**. Review `data.credits` and `data.expiresAt`, then set `quoteId` to `data.id` and `idempotencyKey` to a new UUIDv4.\n\n4. Send **Generate an SVG QR code** before the quote expires. Generating a QR code uses project credits. Save the response as an SVG file.\n\n[Imazeo API documentation](https://imazeo.com/docs/getting-started/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{imazeoApiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "protocolProfileBehavior": {
+    "followRedirects": false,
+    "disableCookies": true
+  },
+  "variable": [
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string",
+      "description": "The project ID returned by Verify project API key or List projects."
+    },
+    {
+      "key": "quoteId",
+      "value": "",
+      "type": "string",
+      "description": "The unexpired data.id returned by Quote processing credits for the matching operation."
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "",
+      "type": "string",
+      "description": "A new UUIDv4 for each intended operation. Reuse it only with the identical request when recovering an uncertain result."
+    },
+    {
+      "key": "imazeoApiKey",
+      "value": "",
+      "type": "string",
+      "description": "Your Imazeo project API key. Set a local value or reference a Postman Local Vault secret."
+    }
+  ],
+  "item": [
+    {
+      "name": "Verify project API key",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.imazeo.com/v1/api-key/context",
+          "protocol": "https",
+          "host": [
+            "api",
+            "imazeo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "api-key",
+            "context"
+          ]
+        },
+        "description": "Return the project and key IDs associated with your credential. This request uses no processing credits.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/authentication/)"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"The key resolves to an Imazeo project\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const result = pm.response.json();",
+              "  pm.expect(result.success).to.equal(true);",
+              "  pm.expect(result.data.projectId).to.be.a('string').and.not.be.empty;",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Quote processing credits",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/credits/quote",
+          "protocol": "https",
+          "host": [
+            "api",
+            "imazeo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "projects",
+            "{{projectId}}",
+            "credits",
+            "quote"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kind\": \"code.qr\",\n  \"units\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "The request body quotes one static QR operation. For another job, choose its kind and unit count. Include remote: true for a remote-source image transformation. Review data.credits and data.expiresAt before processing.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"The QR quote has an ID, credit ceiling and expiry\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  const result = pm.response.json();",
+              "  pm.expect(result.success).to.equal(true);",
+              "  pm.expect(result.data.kind).to.equal('code.qr');",
+              "  pm.expect(result.data.id).to.be.a('string').and.not.be.empty;",
+              "  pm.expect(result.data.credits).to.be.a('number').and.be.at.least(0);",
+              "  pm.expect(Number.isFinite(Date.parse(result.data.expiresAt))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generate an SVG QR code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Quote-ID",
+            "value": "{{quoteId}}",
+            "disabled": false,
+            "description": "Owned unexpired operation quote; captured prices bound this operation."
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotencyKey}}",
+            "disabled": false,
+            "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Accept",
+            "value": "image/svg+xml, application/json"
+          }
+        ],
+        "url": {
+          "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/qr",
+          "protocol": "https",
+          "host": [
+            "api",
+            "imazeo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "projects",
+            "{{projectId}}",
+            "tools",
+            "qr"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"https://imazeo.com/\",\n  \"format\": \"svg\",\n  \"size\": 256,\n  \"margin\": 4\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Encode the Imazeo homepage as an SVG. Quote code.qr for one unit, then save the response as an SVG file.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`image/png`, `image/svg+xml`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/codes/)"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Imazeo returned an SVG QR code\", function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\\/svg\\+xml(?:;|$)/i);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

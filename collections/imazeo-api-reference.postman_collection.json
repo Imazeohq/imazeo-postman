@@ -1,0 +1,3005 @@
+{
+  "info": {
+    "name": "Imazeo API Reference",
+    "description": "Explore the public Imazeo developer API for image transformations, PDFs, Office documents, website capture, QR codes, barcodes, and project outputs.\n\nSet `imazeoApiKey` and `projectId` as local variables. Each operation documents its credential. Customer-only operations use `customerAccessToken`. Use a credential authorized for the project.\n\nSend requests individually. Review credit quotes before processing, select your local file for multipart requests, and check the target ID before deleting or revoking a resource.\n\n[Imazeo API reference and schemas](https://imazeo.com/docs/api-reference/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-API-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{imazeoApiKey}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "protocolProfileBehavior": {
+    "followRedirects": false,
+    "disableCookies": true
+  },
+  "variable": [
+    {
+      "key": "customerAccessToken",
+      "value": "",
+      "type": "string",
+      "description": "A customer bearer access token for the documented customer-only requests. Keep this value local."
+    },
+    {
+      "key": "projectId",
+      "value": "",
+      "type": "string",
+      "description": "The project ID returned by Verify project API key or List projects."
+    },
+    {
+      "key": "apiKeyName",
+      "value": "",
+      "type": "string",
+      "description": "An identifying name for the new project key."
+    },
+    {
+      "key": "apiKeyId",
+      "value": "",
+      "type": "string",
+      "description": "The ID of the existing project API key to revoke."
+    },
+    {
+      "key": "projectName",
+      "value": "",
+      "type": "string",
+      "description": "The project name to create or update."
+    },
+    {
+      "key": "projectSlug",
+      "value": "",
+      "type": "string",
+      "description": "The unique slug for the new project."
+    },
+    {
+      "key": "sourceFileBytes",
+      "value": "",
+      "type": "string",
+      "description": "The byte size of the original image file, excluding the multipart envelope."
+    },
+    {
+      "key": "imageId",
+      "value": "",
+      "type": "string",
+      "description": "The ID of an original image in the selected project."
+    },
+    {
+      "key": "quoteId",
+      "value": "",
+      "type": "string",
+      "description": "The unexpired data.id returned by Quote processing credits for the matching operation."
+    },
+    {
+      "key": "idempotencyKey",
+      "value": "",
+      "type": "string",
+      "description": "A new UUIDv4 for each intended operation. Reuse it only with the identical request when recovering an uncertain result."
+    },
+    {
+      "key": "transformId",
+      "value": "",
+      "type": "string",
+      "description": "The ID of a retained image transformation."
+    },
+    {
+      "key": "transformEtag",
+      "value": "",
+      "type": "string",
+      "description": "An optional ETag from a prior image transformation download."
+    },
+    {
+      "key": "operationId",
+      "value": "",
+      "type": "string",
+      "description": "The processing operation ID from X-Operation-ID or the lookup response."
+    },
+    {
+      "key": "conversionId",
+      "value": "",
+      "type": "string",
+      "description": "The conversion job ID returned when the job is accepted."
+    },
+    {
+      "key": "dynamicCodeName",
+      "value": "",
+      "type": "string",
+      "description": "An identifying name for the dynamic link."
+    },
+    {
+      "key": "destinationUrl",
+      "value": "",
+      "type": "string",
+      "description": "The full public HTTP or HTTPS destination URL for the dynamic link."
+    },
+    {
+      "key": "dynamicCodeId",
+      "value": "",
+      "type": "string",
+      "description": "The owned dynamic link ID."
+    },
+    {
+      "key": "dynamicCodeRevision",
+      "value": "",
+      "type": "string",
+      "description": "The current integer revision returned by Get a dynamic link."
+    },
+    {
+      "key": "artifactKind",
+      "value": "",
+      "type": "string",
+      "description": "The supported kind of saved tool output."
+    },
+    {
+      "key": "artifactName",
+      "value": "",
+      "type": "string",
+      "description": "The display name for the saved output."
+    },
+    {
+      "key": "artifactContentType",
+      "value": "",
+      "type": "string",
+      "description": "The MIME type of the output file selected for upload."
+    },
+    {
+      "key": "artifactRequestSnapshot",
+      "value": "",
+      "type": "string",
+      "description": "Optional JSON describing the generation options. Keep credentials and storage details out of this value."
+    },
+    {
+      "key": "artifactId",
+      "value": "",
+      "type": "string",
+      "description": "The saved artifact ID returned by the API."
+    },
+    {
+      "key": "imazeoApiKey",
+      "value": "",
+      "type": "string",
+      "description": "Your Imazeo project API key. Set a local value or reference a Postman Local Vault secret."
+    }
+  ],
+  "item": [
+    {
+      "name": "Connection and project keys",
+      "item": [
+        {
+          "name": "Verify project API key",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/api-key/context",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "api-key",
+                "context"
+              ]
+            },
+            "description": "Return the project and key IDs associated with your credential. This request uses no processing credits.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/authentication/)"
+          }
+        },
+        {
+          "name": "Create a project API key",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/api-keys",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "api-keys"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{apiKeyName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Copy the returned secret into private storage when it is shown.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 201 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/authentication/)"
+          }
+        },
+        {
+          "name": "List project API keys",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/api-keys",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "api-keys"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List key records for the selected project.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/authentication/)"
+          }
+        },
+        {
+          "name": "Revoke a project API key",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/api-keys/{{apiKeyId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "api-keys",
+                "{{apiKeyId}}"
+              ]
+            },
+            "description": "Revoke the specified key. Requests using that key will lose access.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/authentication/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "Create a project",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{projectName}}\",\n  \"slug\": \"{{projectSlug}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Choose a name and a unique project slug.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 201 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/projects/)"
+          }
+        },
+        {
+          "name": "List projects",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Case-insensitive substring match against project name or slug (1–100 chars)."
+                }
+              ]
+            },
+            "description": "List projects available to the signed-in customer.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/projects/)"
+          }
+        },
+        {
+          "name": "Get a project",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            },
+            "description": "Get the selected project by ID.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/projects/)"
+          }
+        },
+        {
+          "name": "Update a project",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{projectName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Change the project name. The API reference also documents project status updates.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/projects/)"
+          }
+        },
+        {
+          "name": "Delete a project",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}"
+              ]
+            },
+            "description": "Delete the selected project. Confirm the project ID before sending.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/projects/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Original images",
+      "item": [
+        {
+          "name": "Upload an original image",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Upload-Length",
+                "value": "{{sourceFileBytes}}",
+                "disabled": false,
+                "description": "Exact encoded file bytes, excluding multipart overhead. Must match the received file."
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/images",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "images"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "Select one image in the multipart file field. Set X-Upload-Length to the source file size in bytes.\n\nAuthentication: project API key.\n\nSuccess: HTTP 201 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/images/)"
+          }
+        },
+        {
+          "name": "List original images",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/images",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "images"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Case-insensitive filename prefix."
+                }
+              ]
+            },
+            "description": "List the project's original image records.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/images/)"
+          }
+        },
+        {
+          "name": "Get an original image",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/images/{{imageId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "images",
+                "{{imageId}}"
+              ]
+            },
+            "description": "Read metadata for an owned original image.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/images/)"
+          }
+        },
+        {
+          "name": "Delete an original image",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/images/{{imageId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "images",
+                "{{imageId}}"
+              ]
+            },
+            "description": "Delete the selected original. Confirm the image ID before sending.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/images/)"
+          }
+        },
+        {
+          "name": "Download an original image",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/octet-stream, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/images/{{imageId}}/content",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "images",
+                "{{imageId}}",
+                "content"
+              ]
+            },
+            "description": "Download the original image bytes using your project credential.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/octet-stream`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/images/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Image transformations",
+      "item": [
+        {
+          "name": "List image transformations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/transforms",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "transforms"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List retained image transformations in the project.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/transforms/)"
+          }
+        },
+        {
+          "name": "Create a WebP transformation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/octet-stream, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/transforms",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "transforms"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageId\": \"{{imageId}}\",\n  \"mode\": \"EPHEMERAL\",\n  \"transform\": {\n    \"width\": 640,\n    \"format\": \"webp\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use an owned original image ID. This request produces an ephemeral WebP. Quote image.transform for one unit before sending.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/octet-stream`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/transforms/)"
+          }
+        },
+        {
+          "name": "Get an image transformation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/transforms/{{transformId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "transforms",
+                "{{transformId}}"
+              ]
+            },
+            "description": "Read metadata for the selected retained transformation.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/transforms/)"
+          }
+        },
+        {
+          "name": "Delete an image transformation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/transforms/{{transformId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "transforms",
+                "{{transformId}}"
+              ]
+            },
+            "description": "Delete the selected retained transformation. Confirm its ID before sending.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/transforms/)"
+          }
+        },
+        {
+          "name": "Download an image transformation",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "If-None-Match",
+                "value": "{{transformEtag}}",
+                "disabled": true
+              },
+              {
+                "key": "Accept",
+                "value": "application/octet-stream, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/transforms/{{transformId}}/content",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "transforms",
+                "{{transformId}}",
+                "content"
+              ]
+            },
+            "description": "Download retained image bytes. If you supply If-None-Match, an unchanged result can return HTTP 304 with an empty body.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/octet-stream`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/transforms/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Credit quotes and operation recovery",
+      "item": [
+        {
+          "name": "Quote processing credits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/credits/quote",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "credits",
+                "quote"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"code.qr\",\n  \"units\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "The request body quotes one static QR operation. For another job, choose its kind and unit count. Include remote: true for a remote-source image transformation. Review data.credits and data.expiresAt before processing.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+          }
+        },
+        {
+          "name": "Find a processing operation by request key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/operations/lookup",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "operations",
+                "lookup"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kind\": \"code.qr\",\n  \"key\": \"{{idempotencyKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use the operation kind and the original Idempotency-Key. The request body uses code.qr. Change kind when reconciling another operation.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+          }
+        },
+        {
+          "name": "Get processing status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/operations/{{operationId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "operations",
+                "{{operationId}}"
+              ]
+            },
+            "description": "Look up the operation ID returned in X-Operation-ID or found by request key.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+          }
+        },
+        {
+          "name": "Retrieve a retained processing result",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/octet-stream, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/operations/{{operationId}}/result",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "operations",
+                "{{operationId}}",
+                "result"
+              ]
+            },
+            "description": "Retrieve a private result while it is available. Consult processing status and the recovery guide before submitting another chargeable request.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/octet-stream`, `application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Document conversion and website capture",
+      "item": [
+        {
+          "name": "Get conversion capabilities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/capabilities",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "capabilities"
+              ]
+            },
+            "description": "Check the available conversion engines and project access.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Find a conversion by request key",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/lookup?key={{idempotencyKey}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "lookup"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{idempotencyKey}}",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "Use the idempotency key sent with the original conversion request.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "List conversion jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions"
+              ],
+              "query": [
+                {
+                  "key": "engine",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: docx, xlsx, pptx, website."
+                }
+              ]
+            },
+            "description": "List conversion jobs, optionally filtered by engine.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Preview a DOCX page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired docx.render quote for one page."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse for the same file and options."
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/docx",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "docx"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "scale",
+                  "value": "1.5",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true,
+                  "description": "Allowed values: png, jpeg, webp."
+                },
+                {
+                  "key": "quality",
+                  "value": "90",
+                  "disabled": true
+                },
+                {
+                  "key": "fitSinglePage",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "honorWordPageBreaks",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "renderHeaders",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "renderFooters",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "renderFootnotes",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "renderEndnotes",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "repairBrokenRelationships",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "unwrapSdt",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "collapseMcAlternate",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "ignoreImageWrap",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "ignoreTableWrap",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "applyWordChrome",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "normalizeTheme",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "renderChanges",
+                  "value": "false",
+                  "disabled": true
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "Choose a DOCX file and quote docx.render for one unit. After HTTP 202, use data.id to check job status.\n\nAuthentication: project API key.\n\nSuccess: HTTP 202 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Preview an XLSX sheet",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned xlsx.render quote for one sheet or print page."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/xlsx",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "xlsx"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "scale",
+                  "value": "1.5",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true,
+                  "description": "Allowed values: png, jpeg, webp."
+                },
+                {
+                  "key": "quality",
+                  "value": "90",
+                  "disabled": true
+                },
+                {
+                  "key": "engine",
+                  "value": "xlsx",
+                  "disabled": true,
+                  "description": "Allowed values: xlsx."
+                },
+                {
+                  "key": "sheet",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "renderMode",
+                  "value": "sheet",
+                  "disabled": true,
+                  "description": "Allowed values: sheet, print."
+                },
+                {
+                  "key": "range",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Optional A1:B20 cell range."
+                },
+                {
+                  "key": "showGridLines",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "paperSize",
+                  "value": "saved",
+                  "disabled": true,
+                  "description": "Allowed values: saved, A3, A4, A5, Letter, Legal, Tabloid, B5."
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "Choose an XLSX file and quote xlsx.render for one unit. Select a sheet using the query parameters.\n\nAuthentication: project API key.\n\nSuccess: HTTP 202 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Preview a PPTX slide",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned pptx.render quote for one slide."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/pptx",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "pptx"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "scale",
+                  "value": "1.5",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true,
+                  "description": "Allowed values: png, jpeg, webp."
+                },
+                {
+                  "key": "quality",
+                  "value": "90",
+                  "disabled": true
+                },
+                {
+                  "key": "engine",
+                  "value": "pptx",
+                  "disabled": true,
+                  "description": "Allowed values: pptx."
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "Choose a PPTX file and quote pptx.render for one unit. Select a slide with the page query parameter.\n\nAuthentication: project API key.\n\nSuccess: HTTP 202 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Capture a public web page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned website.capture quote for one image."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/website",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "website"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "scale",
+                  "value": "1.5",
+                  "disabled": true
+                },
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true,
+                  "description": "Allowed values: png, jpeg, webp."
+                },
+                {
+                  "key": "quality",
+                  "value": "90",
+                  "disabled": true
+                },
+                {
+                  "key": "engine",
+                  "value": "website",
+                  "disabled": true,
+                  "description": "Allowed values: website."
+                },
+                {
+                  "key": "mode",
+                  "value": "viewport",
+                  "disabled": true,
+                  "description": "Allowed values: viewport, fullPage, element, clip."
+                },
+                {
+                  "key": "width",
+                  "value": "1440",
+                  "disabled": true
+                },
+                {
+                  "key": "height",
+                  "value": "900",
+                  "disabled": true
+                },
+                {
+                  "key": "selector",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "clipX",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "clipY",
+                  "value": "0",
+                  "disabled": true
+                },
+                {
+                  "key": "clipWidth",
+                  "value": "800",
+                  "disabled": true
+                },
+                {
+                  "key": "clipHeight",
+                  "value": "600",
+                  "disabled": true
+                },
+                {
+                  "key": "javascriptEnabled",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "blockTrackers",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "autoScroll",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "freezeAnimations",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "omitBackground",
+                  "value": "false",
+                  "disabled": true
+                },
+                {
+                  "key": "colorScheme",
+                  "value": "light",
+                  "disabled": true,
+                  "description": "Allowed values: light, dark."
+                },
+                {
+                  "key": "reducedMotion",
+                  "value": "true",
+                  "disabled": true
+                },
+                {
+                  "key": "waitUntil",
+                  "value": "domcontentloaded",
+                  "disabled": true,
+                  "description": "Allowed values: load, domcontentloaded, networkidle2."
+                },
+                {
+                  "key": "waitMs",
+                  "value": "250",
+                  "disabled": true
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://imazeo.com/\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Quote website.capture for one unit. This request captures the Imazeo homepage using the default viewport settings.\n\nAuthentication: project API key.\n\nSuccess: HTTP 202 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Get conversion status",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/{{conversionId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "{{conversionId}}"
+              ]
+            },
+            "description": "Check the conversion job by ID before downloading or saving its output.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Cancel a conversion job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/{{conversionId}}/cancel",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "{{conversionId}}",
+                "cancel"
+              ]
+            },
+            "description": "Request cancellation of the selected conversion job.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Save a completed conversion",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/{{conversionId}}/save",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "{{conversionId}}",
+                "save"
+              ]
+            },
+            "description": "Save a completed conversion output to the project's private outputs.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        },
+        {
+          "name": "Download a completed conversion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "image/png, image/jpeg, image/webp, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/conversions/{{conversionId}}/download",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "conversions",
+                "{{conversionId}}",
+                "download"
+              ]
+            },
+            "description": "Download the completed conversion image while it is available.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`image/png`, `image/jpeg`, `image/webp`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/conversions/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dynamic QR links and analytics",
+      "item": [
+        {
+          "name": "Get dynamic QR capabilities",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes/capabilities",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes",
+                "capabilities"
+              ]
+            },
+            "description": "Check the project's dynamic link and scan analytics entitlements.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "List dynamic links",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: active, paused, deleted."
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "userId",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "projectId",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "List project links with optional status and name filters.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "Create a dynamic link",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{dynamicCodeName}}\",\n  \"destination\": \"{{destinationUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Create a link with a public destination. Encode the returned redirectUrl with the QR generation request when you need an image.\n\nAuthentication: project API key.\n\nSuccess: HTTP 201 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "Get a dynamic link",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes/{{dynamicCodeId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes",
+                "{{dynamicCodeId}}"
+              ]
+            },
+            "description": "Read the current destination, status and revision for an owned link.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "Update a dynamic link",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes/{{dynamicCodeId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes",
+                "{{dynamicCodeId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedRevision\": {{dynamicCodeRevision}},\n  \"destination\": \"{{destinationUrl}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Set expectedRevision to the numeric revision returned by Get a dynamic link. Use a fresh idempotency key for a new edit.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "Get dynamic link analytics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes/{{dynamicCodeId}}/analytics",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes",
+                "{{dynamicCodeId}}",
+                "analytics"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true
+                },
+                {
+                  "key": "device",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: desktop, mobile, tablet, bot, unknown."
+                },
+                {
+                  "key": "browser",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: chrome, edge, firefox, safari, other, unknown."
+                },
+                {
+                  "key": "country",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 3166-1 alpha-2 country or unknown"
+                },
+                {
+                  "key": "bot",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Read analytics for a link with scan tracking available and enabled.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        },
+        {
+          "name": "Export dynamic link analytics as CSV",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "text/csv, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/dynamic-codes/{{dynamicCodeId}}/analytics/export",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "dynamic-codes",
+                "{{dynamicCodeId}}",
+                "analytics",
+                "export"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true
+                },
+                {
+                  "key": "device",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: desktop, mobile, tablet, bot, unknown."
+                },
+                {
+                  "key": "browser",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: chrome, edge, firefox, safari, other, unknown."
+                },
+                {
+                  "key": "country",
+                  "value": "",
+                  "disabled": true,
+                  "description": "ISO 3166-1 alpha-2 country or unknown"
+                },
+                {
+                  "key": "bot",
+                  "value": "",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Download the analytics export. Optional filters match the analytics request.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`text/csv`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/dynamic-qr/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Static QR codes and barcodes",
+      "item": [
+        {
+          "name": "Generate an SVG QR code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "image/svg+xml, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/qr",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "qr"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"https://imazeo.com/\",\n  \"format\": \"svg\",\n  \"size\": 256,\n  \"margin\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Encode the Imazeo homepage as an SVG. Quote code.qr for one unit, then save the response as an SVG file.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`image/png`, `image/svg+xml`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/codes/)"
+          }
+        },
+        {
+          "name": "Generate an SVG Code 128 barcode",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "image/svg+xml, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/barcode",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "barcode"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"code128\",\n  \"content\": \"IMAZEO\",\n  \"format\": \"svg\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Encode IMAZEO as Code 128. Quote code.barcode for one unit.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`image/png`, `image/svg+xml`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/codes/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PDF tools",
+      "item": [
+        {
+          "name": "Inspect a PDF",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/pdf/info",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "pdf",
+                "info"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "Choose a PDF file. Quote pdf.info for one unit before retrieving document and page metadata.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/pdf/)"
+          }
+        },
+        {
+          "name": "Render a PDF page",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Accept",
+                "value": "image/png, image/jpeg, image/webp, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/pdf/render?pages=1",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "pdf",
+                "render"
+              ],
+              "query": [
+                {
+                  "key": "pages",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Unique comma-separated 1-based pages in requested order, e.g. 1,3,5. Mutually exclusive with range/all. Omit selection to render page 1."
+                },
+                {
+                  "key": "rangeStart",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Inclusive 1-based page number; rangeStart and rangeEnd must be provided together and cannot be combined with pages/all."
+                },
+                {
+                  "key": "rangeEnd",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Inclusive 1-based page number; rangeStart and rangeEnd must be provided together and cannot be combined with pages/all."
+                },
+                {
+                  "key": "all",
+                  "value": "false",
+                  "disabled": true,
+                  "description": "Render the first pages up to the configured cap (default/max 10). Mutually exclusive with pages/range; does not return pages beyond the cap."
+                },
+                {
+                  "key": "format",
+                  "value": "png",
+                  "disabled": true,
+                  "description": "Allowed values: png, jpeg, webp."
+                },
+                {
+                  "key": "scale",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "quality",
+                  "value": "80",
+                  "disabled": true,
+                  "description": "JPEG/WebP encoder quality; PNG ignores this value."
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "This request renders page 1 as PNG. Quote pdf.render for the number of selected pages. One page returns image bytes. Multiple pages return JSON with base64-encoded images.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`image/png`, `image/jpeg`, `image/webp`, `application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/pdf/)"
+          }
+        },
+        {
+          "name": "Merge PDFs",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/pdf/merge",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "pdf",
+                "merge"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Repeat the file field in merge order. Configured limits may be lower."
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Repeat the file field in merge order. Configured limits may be lower."
+                }
+              ]
+            },
+            "description": "Quote pdf.merge for one unit, then select the input PDFs using repeated file fields in merge order. The response is a PDF.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/pdf`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/pdf/)"
+          }
+        },
+        {
+          "name": "Extract PDF pages",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Quote-ID",
+                "value": "{{quoteId}}",
+                "disabled": false,
+                "description": "Owned unexpired operation quote; captured prices bound this operation."
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{idempotencyKey}}",
+                "disabled": false,
+                "description": "UUID v4. Reuse only for the same operation and payload; omission starts a new request."
+              },
+              {
+                "key": "Accept",
+                "value": "application/pdf, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/pdf/extract?pages=1",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "pdf",
+                "extract"
+              ],
+              "query": [
+                {
+                  "key": "pages",
+                  "value": "1",
+                  "disabled": false,
+                  "description": "Unique comma-separated 1-based pages in requested order, e.g. 1,2,5. Required unless a complete range is supplied."
+                },
+                {
+                  "key": "rangeStart",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Inclusive 1-based page number; rangeStart and rangeEnd must be provided together and cannot be combined with pages/all."
+                },
+                {
+                  "key": "rangeEnd",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Inclusive 1-based page number; rangeStart and rangeEnd must be provided together and cannot be combined with pages/all."
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                }
+              ]
+            },
+            "description": "This request extracts page 1. Choose a PDF file and quote pdf.extract for one unit. The response is a new PDF.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/pdf`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/pdf/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saved tool outputs",
+      "item": [
+        {
+          "name": "Save a generated output",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/artifacts",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "artifacts"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": null,
+                  "description": "Select a local source file."
+                },
+                {
+                  "key": "kind",
+                  "type": "text",
+                  "value": "{{artifactKind}}",
+                  "disabled": false,
+                  "description": "Allowed values: qr, barcode, pdf_render, pdf_merge, pdf_extract, image_transform."
+                },
+                {
+                  "key": "displayName",
+                  "type": "text",
+                  "value": "{{artifactName}}",
+                  "disabled": false
+                },
+                {
+                  "key": "contentType",
+                  "type": "text",
+                  "value": "{{artifactContentType}}",
+                  "disabled": false
+                },
+                {
+                  "key": "requestSnapshot",
+                  "type": "text",
+                  "value": "{{artifactRequestSnapshot}}",
+                  "disabled": true,
+                  "description": "JSON object of feature-specific generation hints only. Credentials, headers, storage options and arbitrary nested objects are rejected."
+                },
+                {
+                  "key": "sourceImageId",
+                  "type": "text",
+                  "value": "{{imageId}}",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Choose a supported generated file and supply its kind, display name and MIME type. Saving uses project storage and does not charge a generation credit.\n\nAuthentication: project API key.\n\nSuccess: HTTP 201 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        },
+        {
+          "name": "List saved tool outputs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/artifacts",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "artifacts"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "kind",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Allowed values: qr, barcode, pdf_render, pdf_merge, pdf_extract, image_transform, docx_render, xlsx_render, pptx_render, website_capture."
+                }
+              ]
+            },
+            "description": "List persisted tool outputs with optional filters.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        },
+        {
+          "name": "Get saved output metadata",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/artifacts/{{artifactId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "artifacts",
+                "{{artifactId}}"
+              ]
+            },
+            "description": "Read the metadata for the selected saved artifact.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        },
+        {
+          "name": "Delete a saved output",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/artifacts/{{artifactId}}",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "artifacts",
+                "{{artifactId}}"
+              ]
+            },
+            "description": "Delete the selected saved artifact. Confirm its ID before sending.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        },
+        {
+          "name": "Download a saved output",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/octet-stream, application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/tools/artifacts/{{artifactId}}/content",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "tools",
+                "artifacts",
+                "{{artifactId}}",
+                "content"
+              ]
+            },
+            "description": "Download private bytes for the selected saved artifact.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/octet-stream`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Combined project outputs",
+      "item": [
+        {
+          "name": "Browse project outputs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/outputs",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "outputs"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "scope",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "Allowed values: all, generated."
+                },
+                {
+                  "key": "q",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "type",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "Allowed values: all, original, transform, qr, barcode, pdf, docx, xlsx, pptx, website."
+                }
+              ]
+            },
+            "description": "Browse project media across supported sources. Use the returned resource type and ID to select a download request.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        },
+        {
+          "name": "Summarize project outputs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/outputs/summary",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "outputs",
+                "summary"
+              ],
+              "query": [
+                {
+                  "key": "scope",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "Allowed values: all, generated."
+                }
+              ]
+            },
+            "description": "Read output totals for the project and selected scope.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/outputs/)"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Project usage",
+      "item": [
+        {
+          "name": "List project usage events",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/usage/events",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "usage",
+                "events"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": true
+                },
+                {
+                  "key": "scope",
+                  "value": "all",
+                  "disabled": true,
+                  "description": "Allowed values: all, tools."
+                },
+                {
+                  "key": "periodId",
+                  "value": "",
+                  "disabled": true,
+                  "description": "Owned persisted usage period ID; omission includes all periods."
+                }
+              ]
+            },
+            "description": "Read paginated usage events in the selected project.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/account/)"
+          }
+        },
+        {
+          "name": "Get project usage activity",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "https://api.imazeo.com/v1/projects/{{projectId}}/usage/activity",
+              "protocol": "https",
+              "host": [
+                "api",
+                "imazeo",
+                "com"
+              ],
+              "path": [
+                "v1",
+                "projects",
+                "{{projectId}}",
+                "usage",
+                "activity"
+              ],
+              "query": [
+                {
+                  "key": "days",
+                  "value": "7",
+                  "disabled": true,
+                  "description": "Number of completed UTC calendar days to include, ending today."
+                }
+              ]
+            },
+            "description": "Read recent daily activity for the selected project.\n\nAuthentication: customer bearer access token.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/account/)"
+          }
+        }
+      ]
+    }
+  ]
+}
