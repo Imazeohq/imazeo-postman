@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Imazeo Quickstart",
-    "description": "Verify an Imazeo project key, review a processing quote, and generate an SVG QR code for imazeo.com.\n\n1. Create a project and issue an API key in the [Imazeo workspace](https://app.imazeo.com/api-keys/). Set `imazeoApiKey` in your local Postman variables.\n\n2. Send **Verify project API key** and set `projectId` to `data.projectId`. This step uses no processing credits.\n\n3. Send **Quote processing credits**. Review `data.credits` and `data.expiresAt`, then set `quoteId` to `data.id` and `idempotencyKey` to a new UUIDv4.\n\n4. Send **Generate an SVG QR code** before the quote expires. Generating a QR code uses project credits. Save the response as an SVG file.\n\n[Imazeo API documentation](https://imazeo.com/docs/getting-started/)",
+    "description": "Verify an Imazeo project key, review a processing quote, and generate an SVG QR code for imazeo.com.\n\n1. Create a project and issue an API key in the [Imazeo workspace](https://app.imazeo.com/api-keys/). Set `imazeoApiKey` in your local Postman variables.\n\n2. Send **Verify project API key**. Its test saves `projectId` locally on this collection. Remove shadowing environment variables.\n\n3. Send **Quote processing credits**. The test saves `quoteId` and a fresh `idempotencyKey`. Review `data.credits` and `data.expiresAt` before continuing. Collection runs stop here.\n\n4. Send **Generate an SVG QR code** individually before expiry. Generation uses credits. Save the response as SVG. Keep the request key for recovery.\n\n[Imazeo for Postman](https://imazeo.com/docs/sdks/#postman)\n\n[Imazeo API documentation](https://imazeo.com/docs/getting-started/)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -87,11 +87,12 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"The key resolves to an Imazeo project\", function () {",
+              "pm.test(\"The key identifies a project\", function () {",
               "  pm.response.to.have.status(200);",
               "  const result = pm.response.json();",
               "  pm.expect(result.success).to.equal(true);",
               "  pm.expect(result.data.projectId).to.be.a('string').and.not.be.empty;",
+              "  pm.collectionVariables.set('projectId', result.data.projectId);",
               "});"
             ]
           }
@@ -137,7 +138,7 @@
             }
           }
         },
-        "description": "The request body quotes one static QR operation. For another job, choose its kind and unit count. Include remote: true for a remote-source image transformation. Review data.credits and data.expiresAt before processing.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
+        "description": "The request body quotes one static QR operation. Change kind to match the operation. Use one unit except for pdf.render, which uses the page count. Set remote to true for image.transform or image.to-pdf with a public image URL. Review data.credits and data.expiresAt before processing.\n\nAuthentication: project API key.\n\nSuccess: HTTP 200 (`application/json`).\n\n[Read the Imazeo guide](https://imazeo.com/docs/limits/)"
       },
       "event": [
         {
@@ -145,14 +146,20 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"The QR quote has an ID, credit ceiling and expiry\", function () {",
+              "pm.execution.setNextRequest(null);",
+              "pm.test(\"The quote covers one QR code\", function () {",
               "  pm.response.to.have.status(200);",
               "  const result = pm.response.json();",
               "  pm.expect(result.success).to.equal(true);",
               "  pm.expect(result.data.kind).to.equal('code.qr');",
+              "  pm.expect(result.data.units).to.equal(1);",
               "  pm.expect(result.data.id).to.be.a('string').and.not.be.empty;",
               "  pm.expect(result.data.credits).to.be.a('number').and.be.at.least(0);",
-              "  pm.expect(Number.isFinite(Date.parse(result.data.expiresAt))).to.equal(true);",
+              "  pm.expect(Date.parse(result.data.expiresAt)).to.be.above(Date.now());",
+              "  const key = pm.variables.replaceIn('{{$guid}}');",
+              "  pm.expect(key).to.match(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i);",
+              "  pm.collectionVariables.set('quoteId', result.data.id);",
+              "  pm.collectionVariables.set('idempotencyKey', key);",
               "});"
             ]
           }

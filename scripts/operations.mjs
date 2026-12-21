@@ -1,3 +1,5 @@
+import { documentBodies, documentOperations } from "./documents.mjs";
+
 export const operations = {
   ApiKeyContextController_context: [
     "Verify project API key",
@@ -74,7 +76,7 @@ export const operations = {
   ],
   ProcessingController_quote: [
     "Quote processing credits",
-    "The request body quotes one static QR operation. For another job, choose its kind and unit count. Include remote: true for a remote-source image transformation. Review data.credits and data.expiresAt before processing.",
+    "The request body quotes one static QR operation. Change kind to match the operation. Use one unit except for pdf.render, which uses the page count. Set remote to true for image.transform or image.to-pdf with a public image URL. Review data.credits and data.expiresAt before processing.",
   ],
   ProcessingController_lookup: [
     "Find a processing operation by request key",
@@ -150,7 +152,7 @@ export const operations = {
   ],
   DynamicCodesController_edit: [
     "Update a dynamic link",
-    "Set expectedRevision to the numeric revision returned by Get a dynamic link. Use a fresh idempotency key for a new edit.",
+    "Set expectedRevision to the numeric revision returned by Get a dynamic link. Use a fresh idempotency key for a new edit. The revision must be a JSON number.",
   ],
   DynamicCodesController_analytics: [
     "Get dynamic link analytics",
@@ -168,25 +170,10 @@ export const operations = {
     "Generate an SVG Code 128 barcode",
     "Encode IMAZEO as Code 128. Quote code.barcode for one unit.",
   ],
-  PdfController_pdfInfo: [
-    "Inspect a PDF",
-    "Choose a PDF file. Quote pdf.info for one unit before retrieving document and page metadata.",
-  ],
-  PdfController_pdfRender: [
-    "Render a PDF page",
-    "This request renders page 1 as PNG. Quote pdf.render for the number of selected pages. One page returns image bytes. Multiple pages return JSON with base64-encoded images.",
-  ],
-  PdfController_pdfMerge: [
-    "Merge PDFs",
-    "Quote pdf.merge for one unit, then select the input PDFs using repeated file fields in merge order. The response is a PDF.",
-  ],
-  PdfController_pdfExtract: [
-    "Extract PDF pages",
-    "This request extracts page 1. Choose a PDF file and quote pdf.extract for one unit. The response is a new PDF.",
-  ],
+  ...documentOperations,
   ToolArtifactsController_save: [
     "Save a generated output",
-    "Choose a supported generated file and supply its kind, display name and MIME type. Saving uses project storage and does not charge a generation credit.",
+    "Select one file. Supply its kind, display name and MIME type. Enable password for pdf_protect and encrypted generated PDFs. Keep secrets out of requestSnapshot. Saving uses project storage. For a completed conversion job, use Save a completed conversion.",
   ],
   ToolArtifactsController_list: [
     "List saved tool outputs",
@@ -223,6 +210,7 @@ export const operations = {
 };
 
 export const requestBodies = {
+  ...documentBodies,
   ProjectsController_create: {
     name: "{{projectName}}",
     slug: "{{projectSlug}}",
