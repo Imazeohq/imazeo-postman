@@ -2,7 +2,7 @@ name: Verify API collections
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 permissions:
@@ -21,3 +21,4 @@ jobs:
           node-version: 24
           package-manager-cache: false
       - run: node scripts/build-collections.mjs --check
+      - run: node --test
